@@ -1,0 +1,2009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zed Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+
+:root{
+  --bg:#eaf4ff;
+  --surface:#ffffff;
+  --line:#dbeafe;
+  --line-strong:#bfdbfe;
+  --text:#1e3a8a;
+  --muted:#64748b;
+  --brand:#3b82f6;
+  --brand-dark:#1e40af;
+  --shadow:0 8px 20px rgba(0,0,0,.08);
+}
+
+html,body{height:100%;}
+body{
+  font-family:'Inter',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  line-height:1.55;
+}
+
+#loginPage{min-height:100vh;display:flex;justify-content:center;align-items:center;padding:20px;}
+.login-box{
+  background:var(--surface);
+  padding:32px;
+  border-radius:14px;
+  width:min(360px,100%);
+  border:1px solid var(--line-strong);
+  text-align:center;
+  box-shadow:var(--shadow);
+}
+.login-box h2{font-family:'Orbitron';color:var(--brand);margin-bottom:22px;letter-spacing:1px;}
+.login-box input{width:100%;padding:12px;margin-bottom:12px;background:#f8fbff;border:1px solid var(--line-strong);border-radius:10px;}
+.login-box input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(59,130,246,.15);}
+.login-box button{width:100%;padding:12px;background:var(--brand);border:none;border-radius:10px;color:white;font-weight:700;cursor:pointer;}
+.login-box button:hover{background:#2563eb;}
+#error{color:#ef4444;margin-top:8px;font-size:14px;min-height:20px;}
+
+#portfolio{display:none;}
+
+.navbar{position:fixed;top:0;left:0;width:100%;z-index:1000;display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:14px 18px;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);}
+.logo{font-family:'Orbitron';letter-spacing:3px;color:var(--brand);padding-top:4px;white-space:nowrap;}
+.nav-links{display:flex;gap:8px;list-style:none;flex-wrap:wrap;justify-content:flex-end;}
+.nav-btn{font-family:'Orbitron';font-size:11px;letter-spacing:.4px;background:#eff6ff;border:1px solid var(--line-strong);border-radius:999px;color:var(--muted);cursor:pointer;padding:8px 12px;white-space:nowrap;transition:transform .16s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease, color .2s ease;}
+.nav-btn:hover{color:var(--brand);border-color:#93c5fd;background:#dbeafe;box-shadow:0 8px 18px rgba(59,130,246,.16);}
+.nav-btn.active{color:var(--brand-dark);background:#dbeafe;border-color:#93c5fd;}
+.nav-btn:active{transform:scale(.96);}
+
+.hero{min-height:80vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;}
+.hero-content{display:flex;flex-direction:column;align-items:center;}
+.profile,.profile-pic{width:170px;height:170px;border-radius:50%;border:3px solid #60a5fa;margin-bottom:20px;object-fit:cover;box-shadow:0 8px 18px rgba(0,0,0,.1);}
+.hero h1 span{color:var(--brand);}
+.hero p{color:var(--muted);margin:8px 0 22px;}
+
+.search-container{width:min(360px,92vw);margin:16px auto 0;}
+.search-container input{width:100%;padding:12px;background:white;border:1px solid var(--line-strong);border-radius:10px;}
+.search-container input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(59,130,246,.15);}
+
+section{display:none;padding:120px 20px 32px;max-width:1100px;margin:0 auto;}
+section.active{display:block;animation:fadeIn .25s ease;}
+@keyframes fadeIn{from{opacity:.4;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+@keyframes clickPulse{
+  0%{transform:scale(1);}
+  35%{transform:scale(.95);}
+  70%{transform:scale(1.03);}
+  100%{transform:scale(1);}
+}
+@keyframes sectionPop{
+  0%{transform:translateY(10px);opacity:.78;}
+  100%{transform:translateY(0);opacity:1;}
+}
+
+h2{margin-bottom:18px;color:var(--brand);font-family:'Orbitron';font-size:1.1rem;letter-spacing:.7px;}
+h3{margin-bottom:8px;}
+h4,h5{margin:8px 0;color:var(--brand-dark);}
+.quarter-label{margin:16px 0 4px;color:var(--brand-dark);font-family:'Orbitron',sans-serif;letter-spacing:.6px;}
+
+.grid,.projects-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-top:14px;}
+.card,.event{background:var(--surface);border-radius:12px;padding:16px;border:1px solid var(--line);box-shadow:var(--shadow);color:var(--text);}
+.event{
+  cursor:pointer;
+  transform-origin:center;
+  transition:transform .22s ease, box-shadow .22s ease, border-color .22s ease, background-color .22s ease;
+}
+.event:hover{transform:translateY(-2px);border-color:#93c5fd;box-shadow:0 12px 26px rgba(59,130,246,.12);}
+.event.open{cursor:default;}
+.event.clicked,
+.nav-btn.clicked,
+.reveal-head.clicked,
+.login-box button.clicked,
+.socials a.clicked,
+.confirm-buttons button.clicked,
+#popupClose.clicked{
+  animation:clickPulse .32s ease;
+}
+.reveal-head,
+.login-box button,
+.socials a,
+.confirm-buttons button,
+#popupClose{
+  transition:transform .16s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease;
+}
+.reveal-head:active,
+.login-box button:active,
+.socials a:active,
+.confirm-buttons button:active,
+#popupClose:active{
+  transform:scale(.97);
+}
+.section-clicked{
+  animation:sectionPop .28s ease;
+}
+
+.reveal-head{
+  width:100%;
+  border:1px solid var(--line-strong);
+  background:#eff6ff;
+  color:var(--brand-dark);
+  border-radius:10px;
+  padding:10px 12px;
+  text-align:left;
+  font-family:'Orbitron',sans-serif;
+  font-size:.82rem;
+  letter-spacing:.4px;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.reveal-hint{
+  font-family:'Inter',sans-serif;
+  font-size:.75rem;
+  color:var(--muted);
+  margin-left:12px;
+}
+.event.open .reveal-hint{display:none;}
+.reveal-body{display:none;margin-top:12px;}
+.event.open .reveal-body{display:block;}
+
+.card img,.card video,.event img,.event video{width:100%;border-radius:10px;margin-top:10px;object-fit:cover;}
+.event-images{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0;}
+.event-images img{width:calc(50% - 5px);cursor:pointer;}
+.personal-video{width:100%;max-width:420px;}
+
+.card ul,.card ol,.event ul,.event ol{padding-left:20px;margin-top:8px;}
+.card li,.event li{margin-bottom:6px;}
+
+.socials{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;}
+.socials a{display:flex;align-items:center;gap:8px;text-decoration:none;background:#eff6ff;border:1px solid var(--line-strong);padding:10px 12px;border-radius:10px;color:var(--text);font-weight:600;}
+.socials a:hover{background:#dbeafe;}
+.socials img{width:20px;height:20px;}
+.tle-code-wrap{grid-column:1/-1;width:100%;max-width:900px;justify-self:center;margin:22px auto 0;}
+.tle-code-wrap h3{margin-bottom:12px;}
+.tle-code-carousel{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:14px;overflow:hidden;}
+.tle-code-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap;}
+.tle-code-counter{font-family:'Orbitron',sans-serif;font-size:.75rem;color:var(--muted);letter-spacing:.5px;}
+.tle-code-viewport{overflow:hidden;border-radius:10px;border:1px solid var(--line-strong);background:#f8fbff;}
+.tle-code-track{display:flex;transition:transform .45s ease;will-change:transform;}
+.tle-code-card{min-width:100%;padding:14px;}
+.tle-code-card h4{margin:0 0 8px;color:var(--brand-dark);font-family:'Orbitron',sans-serif;font-size:.85rem;letter-spacing:.4px;}
+.tle-code-card pre{margin:0;background:#0f172a;color:#e2e8f0;border-radius:10px;padding:12px;line-height:1.45;overflow:auto;font-size:.82rem;max-height:420px;min-height:300px;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;}
+.tle-code-nav{display:flex;gap:8px;}
+.tle-code-nav button{border:1px solid var(--line-strong);background:#eff6ff;color:var(--brand-dark);border-radius:999px;padding:6px 12px;cursor:pointer;font-family:'Orbitron',sans-serif;font-size:.72rem;letter-spacing:.5px;}
+.tle-code-nav button:hover{background:#dbeafe;}
+
+#popup{position:fixed;inset:0;background:rgba(0,0,0,.74);display:none;justify-content:center;align-items:center;z-index:2100;padding:20px;}
+#popup.open{display:flex;}
+#popup img{max-width:min(1000px,92vw);max-height:84vh;border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.45);}
+#popupClose{position:absolute;top:14px;right:14px;background:#fff;border:1px solid #cbd5e1;border-radius:999px;width:34px;height:34px;font-size:18px;line-height:1;cursor:pointer;}
+
+#logoutConfirm{position:fixed;inset:0;display:none;justify-content:center;align-items:center;background:rgba(0,0,0,.25);backdrop-filter:blur(6px);z-index:2000;}
+.confirm-box{background:white;padding:30px;width:min(360px,92vw);border-radius:14px;text-align:center;border:1px solid var(--line);box-shadow:0 20px 40px rgba(0,0,0,.15);animation:popup .2s ease;}
+.confirm-box h3{font-family:'Orbitron';color:var(--brand);margin-bottom:10px;}
+.confirm-box p{color:var(--muted);margin-bottom:22px;}
+.confirm-buttons{display:flex;justify-content:center;gap:10px;}
+.confirm-buttons button{padding:10px 16px;border-radius:10px;border:none;cursor:pointer;}
+.cancel{background:#f1f5f9;}
+.cancel:hover{background:#e2e8f0;}
+.proceed{background:var(--brand);color:white;}
+.proceed:hover{background:#2563eb;}
+@keyframes popup{from{transform:scale(.96);opacity:0;}to{transform:scale(1);opacity:1;}}
+
+@media (max-width:900px){
+  .navbar{padding:12px 12px;}
+  .logo{font-size:15px;}
+  section{padding:150px 14px 24px;}
+  .profile,.profile-pic{width:145px;height:145px;}
+  .tle-code-header{align-items:flex-start;}
+  .tle-code-nav{width:100%;justify-content:flex-end;}
+  .tle-code-card pre{min-height:240px;max-height:340px;font-size:.78rem;}
+}
+</style>
+</head>
+<body>
+<div id="loginPage">
+<div class="login-box">
+<h2>Portfolio Login</h2>
+<input id="username" placeholder="Username">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<p id="error"></p>
+</div>
+</div>
+
+<div id="portfolio">
+<nav class="navbar">
+<div class="logo">ZED</div>
+<ul class="nav-links">
+<li><button onclick="showPage('home',this)" class="nav-btn active">HOME</button></li>
+<li><button onclick="showPage('about',this)" class="nav-btn">PERSONAL INFORMATION</button></li>
+<li><button onclick="showPage('tle',this)" class="nav-btn">EVENTS</button></li>
+<li><button onclick="showPage('ap',this)" class="nav-btn">ARALING PANLIPUNAN</button></li>
+<li><button onclick="showPage('gallery',this)" class="nav-btn">TLE/ICT</button></li>
+<li><button onclick="showPage('contact',this)" class="nav-btn">SOCIALS</button></li>
+<li><button onclick="showLogoutConfirm()" class="nav-btn">LOG OUT</button></li>
+</ul>
+</nav>
+
+<section id="home" class="active">
+<div class="hero">
+      <div class="hero-content">
+        <img src="img.3.jfif" alt="Zed's Photo" class="profile-pic">
+        <h1>Hello, I'm <span style="color:#93c5fd;">Zed</span></h1>
+      </div>
+    </div>
+
+<div class="search-container">
+<input id="searchBar" placeholder="Search tabs: personal, events, ap, tle, socials" onkeydown="handleSearch(event)">
+</div></section>
+
+<section id="about">
+<h2>Personal Space</h2>
+    <div class="projects-grid" style="grid-template-columns: repeat(2, 1fr);">
+      <div class="event"><h3>Family</h3><img src="fampic.jpg" alt="Family"><p>I love my family</p></div>
+      <div class="event"><h3>Friends</h3><img src="mixue.jpg" alt="Friends"><p>Best friends always</p></div>
+      <div class="event"><h3>Girlfriend</h3><img src="lolanitabday.jfif" alt="Girlfriend"><p>My special someone</p></div>
+      <div class="event"><h3>Hobbies</h3><video class="personal-video" autoplay muted loop><source src="vballzed.mp4" type="video/mp4"></video><p>Things I love to do</p></div>
+      <div class="event"><h3>Interests</h3><img src="zedsolo.jfif" alt="Interests"><p>Zedrick D. Bumanglag <b> "Zed" </b></p><br><p> 15 Years Old </p><br><p> August 17, 2010 09:02PM </p><br><b><p> FAVORITES </p></b><p> Blue, Transformers, Iris, </p><br><p> Shawarma, Porsche GT3RS, The Ridleys </p></div>
+    </div>
+</section>
+
+<section id="tle">
+<h2>Events</h2>
+<p>These are some of the memorable school events I've participated in.</p>
+    <div class="projects-grid" style="grid-template-columns: repeat(2, 1fr);">
+      <div class="event">
+        <h3>Buwan ng Wika</h3>
+               <div class="event-images">
+          <img src="bnw1.jfif" alt="Image 1">
+          <img src="bnw2.jfif" alt="Image 2">
+        </div>
+        <video class="personal-video" autoplay muted loop>
+          <source src="bnw3.mp4" type="video/mp4">
+        </video>  
+<ul>
+  <li><b>Most important thing I learned:</b> Appreciating our own language and culture.</li>
+  <li><b>How I can apply it in real life:</b> By speaking Filipino with pride and respecting our traditions.</li>
+  <li><b>Did I actively participate? How?:</b> Yes, I joined the program and helped in classroom decorations.</li>
+<li><b>If I were to teach this to a classmate:</b> I'd say that this event reminds us of the beauty of our language and national identity.</li>
+<li><b>Why it's important:</b> It helps preserve our culture and reminds us to value being Filipino.</li>
+</ul>
+  
+      </div>
+      <div class="event">
+        <h3>Intramurals</h3>
+        <div class="event-images">
+          <img src="intrams1.jpg.jfif" alt="Intramurals Image 1">
+          <img src="intrams2.jpg.jfif" alt="Intramurals Image 2">
+        </div>
+        <video class="personal-video" autoplay muted loop>
+          <source src="intrams.mp4" type="video/mp4">
+        </video>
+<ul>
+  <li><b>Most important thing I learned:</b> The importance of teamwork, discipline, and sportsmanship.</li>
+  <li><b>How I can apply it in real life:</b> By cooperating with others and staying humble whether I win or lose.</li>
+  <li><b>Did I actively participate? How?:</b> Yes, I joined and supported my team during the games.</li>
+<li><b>If I were to teach this to a classmate:</b> I'd explain that intramurals help us stay active, learn teamwork, and build school spirit.</li>
+<li><b>Why it's important:</b> It strengthens friendship, teaches fair play, and promotes a healthy lifestyle.</li>
+</ul>
+
+      </div>
+      <div class="event">
+        <h3>Science Month</h3>
+               <div class="event-images">
+          <img src="scimonth1.jfif" alt="Image 1">
+          <img src="scimonth2.jfif" alt="Image 2">
+        </div>
+        <video class="personal-video" autoplay muted loop>
+          <source src="scimonth3.mp4" type="video/mp4">
+        </video>
+<ul>
+  <li><b>Most important thing I learned:</b> The importance of science in solving real-world problems.</li>
+  <li><b>How I can apply it in real life:</b> By being curious and using science to understand how things work.</li>
+  <li><b>Did I actively participate? How?:</b> Yes, I took part in science-related activities and group presentations.</li>
+<li><b>If I were to teach this to a classmate:</b> I'd explain that science helps us improve life and inspires us to explore and innovate.</li>
+<li><b>Why it's important:</b> It encourages creativity, curiosity, and appreciation for scientific discoveries.</li>
+</ul>
+
+      </div>
+      <div class="event">
+        <h3>A.P Month</h3>
+                <div class="event-images">
+          <img src="manamo1.jpg" alt="Image 1">
+          <img src="manamo2.jpg" alt="Image 2">
+        </div>
+        <video class="personal-video" autoplay muted loop>
+          <source src="manamo3.mp4" type="video/mp4">
+        </video> 
+<ul>
+  <li><b>Most important thing I learned:</b> Knowing more about history and how it shaped our country.</li>
+  <li><b>How I can apply it in real life:</b> By being aware of current events and appreciating the lessons of the past.</li>
+  <li><b>Did I actively participate? How?:</b> Yes, I joined our class performance and helped with the props.</li>
+<li><b>If I were to teach this to a classmate:</b> I'd say that learning history helps us understand society and become responsible citizens.</li>
+<li><b>Why it's important:</b> It builds national pride and teaches us to learn from past experiences.</li>
+</ul>
+
+      </div>
+      <div class="event">
+        <h3>Teacher's Day</h3>
+                <div class="event-images">
+          <img src="teday1.jpg" alt="Image 1">
+          <img src="teday2.jpg" alt="Image 2">
+        </div>
+        <video class="personal-video" autoplay muted loop>
+          <source src="teday3.mp4" type="video/mp4">
+        </video>
+<ul>
+  <li><b>Most important thing I learned:</b> The value of appreciating and respecting our teachers.</li>
+  <li><b>How I can apply it in real life:</b> By showing gratitude and being kind to my teachers every day.</li>
+  <li><b>Did I actively participate? How?:</b> Yes, I helped prepare our class tribute and participated in the celebration.</li>
+<li><b>If I were to teach this to a classmate:</b> I'd tell them that showing appreciation motivates teachers and strengthens our bond with them.</li>
+<li><b>Why it's important:</b> Teachers are our second parents, and they deserve recognition for their hard work and patience.</li>
+</ul>
+
+      </div>
+      <div class="event">
+        <h3>Cluster Meet</h3>
+                <div class="event-images">
+          <img src="cluster1.jfif" alt="Image 1">
+          <img src="cluster2.jfif" alt="Image 2">
+        </div>
+        <video class="personal-video" autoplay muted loop>
+          <source src="cluster3.mp4" type="video/mp4">
+        </video>
+<ul>
+<li><b>Most important thing I learned:</b> I learned how important it is to support others and appreciate everyone's effort in representing our school.</li>
+  <li><b>How I can apply it in real life:</b> By cheering for others and giving encouragement instead of just watching.</li>
+  <li><b>Did I actively participate? How?:</b> Yes, as an audience, I showed support by watching the events and cheering for our team.</li>
+<li><b>If I were to teach this to a classmate:</b> I'd explain that being an audience is also a way of showing unity and school spirit.</li>
+<li><b>Why it's important:</b> It builds camaraderie, boosts confidence of participants, and strengthens the bond among students.</li>
+</ul>
+      </div>
+    
+      <h3 class="quarter-label" style="grid-column:1/-1;">3RD TO 4TH QUARTER EVENTS</h3>
+
+      <div class="event">
+        <h3>Values Pop</h3>
+        <div class="event-images">
+          <img src="valuespop1.jpg" alt="Values Pop performance image 1">
+          <img src="valuespop2.jpg" alt="Values Pop performance image 2">
+        </div>
+        <ul>
+  <li><b>Most important thing I learned:</b> I learned that values like respect, discipline, and teamwork are best shown through our actions.</li>
+  <li><b>How I can apply it in real life:</b> I can apply it by being respectful, responsible, and cooperative in school and at home.</li>
+  <li><b>Did I actively participate? How?:</b> Yes, I actively participated by performing with my group and helping during preparations.</li>
+<li><b>If I were to teach this to a classmate:</b> I'd explain that Values Pop helps us express good character in a creative and enjoyable way.</li>
+<li><b>Why it's important:</b> It is important because it builds character and reminds students to practice good values every day.</li>
+</ul>
+      </div>
+
+      <div class="event">
+        <h3>Math Idol</h3>
+        <div class="event-images">
+          <img src="DSC_0843.JPG" alt="Math Idol image 1">
+          <img src="DSC_0837.JPG" alt="Math Idol image 2">
+        </div>
+        <ul>
+  <li><b>Most important thing I learned:</b> I learned that math can be fun, practical, and useful in everyday situations.</li>
+  <li><b>How I can apply it in real life:</b> I can apply it in budgeting money, measuring accurately, and solving daily problems quickly.</li>
+  <li><b>Did I actively participate? How?:</b> Yes, I participated by joining activities and answering math-related challenges.</li>
+<li><b>If I were to teach this to a classmate:</b> I'd say that Math Idol improves confidence and helps us enjoy learning numbers and logic.</li>
+<li><b>Why it's important:</b> It is important because strong math skills support decision-making, problem-solving, and academic growth.</li>
+</ul>
+      </div>
+
+      <div class="event">
+        <h3>Most Valuable Person</h3>
+        <div class="event-images">
+          <img src="DSC_0047-001.JPG" alt="Most Valuable Person image 1">
+          <img src="DSC_0394-001.JPG" alt="Most Valuable Person image 2">
+        </div>
+        <ul>
+  <li><b>Most important thing I learned:</b> I learned that true value comes from leadership, humility, and helping others.</li>
+  <li><b>How I can apply it in real life:</b> I can apply it by being helpful, dependable, and respectful to classmates and teachers.</li>
+  <li><b>Did I actively participate? How?:</b> Yes, I actively participated by supporting my classmates and contributing to our class activities.</li>
+<li><b>If I were to teach this to a classmate:</b> I'd explain that being most valuable is about character and teamwork, not just recognition.</li>
+<li><b>Why it's important:</b> It is important because it encourages students to become responsible, kind, and community-minded.</li>
+</ul>
+      </div>
+
+      <div class="event">
+        <h3>Battle of the Bands</h3>
+        <div class="event-images">
+	  <img src="DSC_0295.jpg" alt="BOTB image 1">
+          <img src="DSC_0359_2.jpg" alt="BOTB image 2">
+        </div>
+        <ul>
+  <li><b>Most important thing I learned:</b> I learned the value of coordination, timing, and confidence during live performance.</li>
+  <li><b>How I can apply it in real life:</b> I can apply it by practicing discipline, listening to others, and working well in a team.</li>
+  <li><b>Did I actively participate? How?:</b> Yes, I participated by supporting and cheering for my favorite group during the event.</li>
+<li><b>If I were to teach this to a classmate:</b> I'd say that Battle of the Bands teaches teamwork, creativity, and stage confidence.</li>
+<li><b>Why it's important:</b> It is important because it develops talent, cooperation, and self-expression among students.</li>
+</ul>
+      </div>
+
+      <div class="event">
+        <h3>Street Dance</h3>
+        <div class="event-images">
+          <img src="DSC_3121 (1).jpg" alt="SDance image 1">
+          <img src="DSC_3112 (1).jpg" alt="SDance image 2">
+        </div>
+        <ul>
+  <li><b>Most important thing I learned:</b> I learned that discipline and constant practice are needed for a strong performance.</li>
+  <li><b>How I can apply it in real life:</b> I can apply it by staying committed, managing my time, and improving little by little.</li>
+  <li><b>Did I actively participate? How?:</b> Yes, I actively participated by joining rehearsals and performing with my team.</li>
+<li><b>If I were to teach this to a classmate:</b> I'd explain that Street Dance builds teamwork, confidence, and physical fitness.</li>
+<li><b>Why it's important:</b> It is important because it promotes creativity, expression, and unity through movement.</li>
+</ul>
+      </div>
+
+      <div class="event">
+        <h3>Miting de Avance</h3>
+        <div class="event-images">	          
+          <img src="DSC_0295.jpg" alt="MDAvance image 1">
+          <img src="DSC_0359_2.jpg" alt="MDAvance image 2">
+        </div>
+        <ul>
+  <li><b>Most important thing I learned:</b> I learned the importance of leadership, responsible choices, and respectful communication.</li>
+  <li><b>How I can apply it in real life:</b> I can apply it by listening carefully, thinking critically, and choosing leaders wisely.</li>
+  <li><b>Did I actively participate? How?:</b> Yes, I participated by attending the event, listening to presentations, and supporting my group.</li>
+<li><b>If I were to teach this to a classmate:</b> I'd say that Miting de Avance teaches us to be informed and responsible students.</li>
+<li><b>Why it's important:</b> It is important because it prepares us for responsible participation in school and society.</li>
+</ul>
+      </div></div>
+</section>
+
+<section id="ap">
+<h2>Araling Panlipunan</h2>
+    <p>Here are my AP lessons and activities.</p>
+    <div class="projects-grid" style="grid-template-columns: repeat(1, 1fr);">
+      <div class="event"><h3>Lesson 1</h3><div class="event-images"><img src="dg2.jpg" alt="Lesson 1A"><img src="dg1.jpg" alt="Lesson 1B"></div>
+<h4> Depinisyon ng Demand </h4> <p> Ang demand ay tumutukoy sa dami ng produkto o serbisyo na gusto at kayang bilhin ng mga mamimili sa isang takdang presyo at panahon. </p> 
+<h4> Batas ng Demand </h4> <ul> <li>Kapag tumataas ang presyo, bumababa ang dami ng gusto at kayang bilhin. </li> <li>Kapag bumababa ang presyo, tumataas ang dami ng gusto at kayang bilhin. </li></ul><h4> Ceteris Paribus</h4>
+<p>Ipinagpapalagay na ang presyo lamang ang salik na nakaapekto sa pagbabago ng quantity demanded, habang ang ibang salik ay hindi nagbabago o nakaapekto rito.</p> <h4> Demand Function </h4> <p>Qd = a - bP<br>Kung saan:<br>
+Qd = dami ng demand (Dependent)<br>
+a = dami ng demand kung ang presyo ay 0<br>
+-b = slope ng demand function<br>
+P = presyo</p><h4> Demand Schedule </h4> <p> Isang tsart na nagpapakita ng bilang ng mga kalakal o serbisyo na hinihiling sa mga tiyak na presyo. Ito ay isang talahanayan na nagpapakita ng ugnayan sa pagitan ng presyo at ang halaga ng mga kalakal na nais bayaran ng mga mamimili sa kanila sa presyo na iyon.</p>
+<h4> Demand Curve </h4><p>Tumutukoy sa grapikong representasyon ng batas ng demand. Ito ay isang lina (tuwid o kurba) na nagpapakita ng negatibong relasyon ng presyo ng isang produkto at ang bilang ng produktong handang bilhin ng mamimili</p><h4> Mga Salik ng Produkto </h4> <ol><li>Kita</li>
+<li>Populasyon</li><li>Panlasa</li><li>Presyo</li><li>Inaasahan ng mga mamimili sa presyo sa hinaharap</li><li>Okasyon</li><li>Panahon o Klima</li></div> 
+      
+
+
+      <div class="event"><h3>Lesson 2</h3><div class="event-images"><img src="sup1.png" alt="Lesson 2A"><img src="sup2.png" alt="Lesson 2B"></div><h4>Depinisyon ng Supply</h4>
+<p>Ang supply ay dami ng produkto o serbisyo na gustong ibenta ng mga prodyuser sa isang takdang presyo at partikular na panahon.</p>
+
+<h4>Mathematical Formula</h4>
+<p>Supply = Pagnanais + Kakayahan</p>
+
+<h4>Supply Function</h4>
+<p>Ang supply function ay nagpapakita ng ugnayan ng presyo at dami ng produktong handang ipagbili ng prodyuser.</p>
+
+<h4>Supply Schedule</h4>
+<p>Ang supply schedule ay isang talahanayan na nagpapakita ng dami ng produktong handang ipagbili sa iba't ibang presyo.</p>
+
+<h4>Supply Curve</h4>
+<p>Ang supply curve ay grapikong paglalarawan ng ugnayan ng presyo at dami ng produktong handang ipagbili.</p>
+
+<h4>Market Supply</h4>
+<p>Ang market supply ay kabuuang dami ng produktong handang ipagbili ng lahat ng prodyuser sa pamilihan.</p>
+
+<h4>Batas ng Supply</h4>
+<p>Ang batas ng supply ay nagsasaad na kapag tumaas ang presyo, tumataas din ang dami ng produktong handang ipagbili, at kabaliktaran kapag bumaba ang presyo.</p>
+
+<h4>Grapikong Paglalarawan ng Pagbabago ng Supply</h4>
+<ul>
+  <li><b>Paggalaw sa Isang Kurba:</b> nagaganap kapag nagbago ang presyo ng produkto.</li>
+  <li><b>Paglipat ng Kurba:</b> nagaganap kapag may ibang salik (maliban sa presyo) na nagbago, tulad ng teknolohiya o gastos sa produksyon.</li>
+</ul>
+
+<h4>Mga Salik na Nakaaapekto sa Supply</h4>
+<ul>
+  <li>Teknolohiya</li>
+  <li>Presyo ng Tinda</li>
+  <li>Subsidy</li>
+  <li>Gastos sa Produksyon</li>
+  <li>Panahon/Klima</li>
+  <li>Presyo ng Ibang Produkto</li>
+  <li>Ekspektasyon</li>
+</ul>
+</div>
+      
+
+
+      <div class="event"><h3>Lesson 3</h3><div class="event-images"><img src="elas1.png" alt="Lesson 3A"><img src="elas2.png" alt="Lesson 3B"></div><h4>Elastisidad</h4>
+<p>Isang paraan upang matukoy kung gaano kalaki ang reaksyon ng mga mamimili at nagtitinda sa pagbabago ng presyo sa pamilihan.</p>
+
+<h4>Elastisidad ng Demand (ED)</h4>
+<p>Pagsusukat ng porsyento ng pagbabago sa dami ng bibilhing produkto ng mamimili sa bawat porsyento ng pagbabago sa presyo.</p>
+
+<h4>Elastisidad ng Supply (ES)</h4>
+<p>Pagtataya ng porsyento ng pagbabago sa dami ng produktong handang ipagbili ng prodyuser kapag nagbago ang presyo.</p>
+
+<h4>Uri ng Elastisidad</h4>
+<ul>
+<li><b>Elastik</b> - Kapag malaki ang naging pagbabago sa dami ng demand o supply kumpara sa pagbabago ng presyo (E > 1). Halimbawa: mga produktong maraming alternatibo o pamalit.</li>
+
+<li><b>Di-Elastik</b> - Kapag maliit lamang ang pagbabago sa dami ng demand o supply kahit tumaas o bumaba ang presyo (E < 1). Halimbawa: mga pangunahing pangangailangan gaya ng gamot.</li>
+
+<li><b>Unitary</b> - Nangyayari kapag pantay ang bahagdan ng pagbabago sa presyo at sa dami ng demand (E = 1).</li>
+
+<li><b>Ganap na Elastik (Perfectly Elastic)</b> - Ibig sabihin, kahit maliit na pagbabago sa presyo ay maaaring magdulot ng napakalaking pagbabago sa dami ng demand o supply. Halimbawa: mga produktong madaling palitan tulad ng tsokolate.</li>
+
+<li><b>Ganap na Di-Elastik (Perfectly Inelastic)</b> - Ipinapakita na ang dami ng demand o supply ay nananatiling pareho kahit magbago ang presyo (E = 0). Halimbawa: mga produktong mahalaga sa araw-araw tulad ng bigas.</li>
+</ul>
+</div>
+      
+
+
+      <div class="event"><h3>Lesson 4</h3><div class="event-images"><img src="eqp1.png" alt="Lesson 4A"><img src="eqp2.png" alt="Lesson 4B"></div><h4>Equilibrium</h4>
+<p>Isang kalagayan sa pamilihan kung saan ang mga mamimili at nagtitinda ay parehong nasisiyahan at walang gustong baguhin sa presyo o dami ng produkto. Ipinapakita nito ang punto kung saan nagtatagpo ang supply at demand.</p>
+
+<h4>Law of Supply and Demand</h4>
+<p>
+If price increases: Supply up, Demand down <br>
+If price decreases: Supply down, Demand up
+</p>
+
+<h4>Mga Kaganapan sa Pagbabago sa Pamilihan</h4>
+<ol>
+  <li>Kapag tumaas ang supply ngunit hindi nagbago ang demand curve, bababa ang presyo.</li>
+  <li>Kapag bumaba ang supply ngunit hindi nagbago ang demand, tataas ang presyo.</li>
+  <li>Kapag tumaas ang demand ngunit pareho ang supply, tataas ang presyo.</li>
+  <li>Kapag bumaba ang demand habang pareho ang supply, bababa ang presyo.</li>
+  <li>Kapag tumaas ang parehong demand at supply, tataas ang dami ngunit di tiyak ang presyo.</li>
+  <li>Kapag bumaba ang parehong demand at supply, bababa ang dami ngunit di tiyak ang presyo.</li>
+  <li>Kapag mas malaki ang pagtaas ng demand kaysa supply, tataas ang presyo at dami.</li>
+  <li>Kapag mas malaki ang pagtaas ng supply kaysa demand, bababa ang presyo ngunit tataas ang dami.</li>
+  <li>Kapag mas malaki ang pagbaba ng demand kaysa supply, bababa ang presyo at dami.</li>
+  <li>Kapag mas malaki ang pagbaba ng supply kaysa demand, tataas ang presyo ngunit bababa ang dami.</li>
+  <li>Kapag tumaas ang demand at bumaba ang supply, siguradong tataas ang presyo.</li>
+  <li>Kapag bumaba ang demand at tumaas ang supply, siguradong bababa ang presyo.</li>
+</ol>
+
+<h4>Disequilibrium</h4>
+<p>Ang kalagayan kung saan hindi magkapantay ang dami ng demand at supply. Maaari itong magdulot ng kakulangan o labis na produkto sa pamilihan.</p>
+<p><b>Dami ng Demand != Dami ng Supply</b></p>
+
+<h4>Surplus</h4>
+<p>Ang labis na supply sa pamilihan. Nangyayari ito kapag mas maraming produktong handang ibenta kaysa sa gustong bilhin ng mamimili.</p>
+<p><b>Dami ng Supply &gt; Dami ng Demand</b></p>
+
+<h4>Shortage</h4>
+<p>Ang kakulangan ng produkto sa pamilihan. Nangyayari ito kapag mas maraming gustong bumili kaysa sa dami ng produktong handang ibenta.</p>
+<p><b>Dami ng Demand &gt; Dami ng Supply</b></p>
+</div>
+      
+
+
+      <div class="event"><h3>Lesson 5</h3><div class="event-images"><img src="estruk1.jfif" alt="Lesson 5A"><img src="estruk2.jpg" alt="Lesson 5B"></div><h4>Mga Istruktura ng Pamilihan</h4>
+<p>Mula sa konsepto ng kompetisyon, umusbong ang iba't ibang anyo ng estruktura sa pamilihan. Sa ilalim ng di-ganap na kompetisyon, kabilang dito ang monopolyo, monopolistikong kompetisyon, oligopolyo, at ganap na kompetisyon.</p>
+
+<h4>Ganap na Kompetisyon</h4>
+<p>Ang ganap na kompetisyon ay isang sistemang pamilihan kung saan ang presyo at kalakalan ay malayang naaapektuhan ng ugnayan ng mamimili at nagtitinda, nang walang kontrol mula sa pamahalaan. Isang halimbawa nito ay ang mga produktong may itinakdang price ceiling.</p>
+<ul>
+  <li>Maraming mamimili at nagbebenta sa merkado.</li>
+  <li>Ang mga produktong ibinebenta ay magkakatulad o pare-pareho ang katangian.</li>
+  <li>Malayang nakakapasok at nakakalabas ang mga mamimili at prodyuser sa pamilihan.</li>
+  <li>Malayang nagaganap ang palitan ng produkto at serbisyo sa industriya.</li>
+</ul>
+
+<h4>Di-Ganap na Kompetisyon</h4>
+<p>Sa ilalim ng estrukturang ito, mayroong mga hadlang na pumipigil sa ganap na kalayaan ng mga kalahok sa pamilihan. Mas mahirap para sa mga prodyuser o mamimili na pumasok o makipagkumpitensya dahil may mga kundisyong limitado.</p>
+
+<h4>Monopoly</h4>
+<p>Ang monopolyo ay kalagayan ng pamilihan kung saan iisang prodyuser lamang ang gumagawa at nagbebenta ng isang produkto o serbisyo, kaya't walang direktang katunggali sa merkado.</p>
+
+<h4>Monopolistikong Kompetisyon</h4>
+<p>Sa ganitong uri ng pamilihan, maraming nagbebenta at bumibili ngunit nagkakaiba-iba ang mga produkto dahil sa tatak, kalidad, o anyo. Karaniwang ginagamit ng mga negosyo ang advertising at branding upang makuha ang atensyon ng mamimili.</p>
+</div>
+      
+
+
+      <div class="event"><h3>Lesson 6</h3><div class="event-images"><img src="prc1.png" alt="Lesson 6A"><img src="prc2.png" alt="Lesson 6B"></div><h4>Ang Pagkontrol ng Presyo ng Pamahalaan</h4>
+<p>Ang pamahalaan ay may kapangyarihang magtakda ng pinakamababa at pinakamataas na presyo ng mga produkto o serbisyo upang mapanatili ang patas na kalakalan sa merkado.</p>
+
+<h4>Republic Act 7581</h4>
+<p>Kilala ito bilang <i>Price Control Act</i> na may layuning bigyan ng awtoridad ang pamahalaan na makialam sa pagtatakda ng presyo upang mapigilan ang sobrang pagtaas ng halaga ng mga pangunahing bilihin.</p>
+
+<h4>National Price Coordination Council</h4>
+<p>Layunin ng konsehong ito na subaybayan at mapanatili ang tamang presyo ng mga bilihin. Tinutulungan din nito ang pamahalaan sa pagpapatupad ng mga batas tungkol sa price ceiling at price control.</p>
+
+<h4>Price Ceiling</h4>
+<p>Ito ang pinakamataas na presyong itinakda ng pamahalaan upang ipagbili ang mga produkto.</p>
+<ul>
+  <li>Nagbibigay proteksyon sa mga mamimili laban sa labis na pagtaas ng presyo.</li>
+  <li>Kadalasang mas mababa ito kaysa sa equilibrium price upang mapanatili ang abot-kayang halaga sa merkado.</li>
+</ul>
+
+<h4>Price Support</h4>
+<p>Isinasagawa ito ng pamahalaan upang tulungan ang mga prodyuser, sa pamamagitan ng pagbibigay ng proteksyon at tamang bayad para sa kanilang mga gastos sa produksyon.</p>
+
+<h4>Floor Price</h4>
+<p>Ang floor price ay ang pinakamababang presyong itinakda ng pamahalaan para sa pagbebenta ng mga produkto, upang matiyak na hindi malulugi ang mga nagbebenta o prodyuser.</p>
+</div>
+
+
+<div class="event"><h3>Reflection</h3><div class="event-images"></div><p> Sa ikalawang markahan, marami akong natutunan tungkol sa kung paano gumagana ang ekonomiya at ang koneksyon ng demand, supply, elastisidad, ekwilibriyo, istruktura ng pamilihan, at price control sa ating pang-araw-araw na buhay. Mas naintindihan ko kung bakit nagbabago ang presyo ng mga produkto at kung paano naaapektuhan nito ang mga mamimili at prodyuser. Napagtanto ko rin na mahalaga ang papel ng pamahalaan sa pagpapanatili ng tamang presyo upang maiwasan ang labis o kakulangan ng produkto sa merkado. Sa kabuuan, naging mas malinaw sa akin kung paano nabubuo ang balanse sa ekonomiya at kung paano nakikilahok ang bawat isa sa maayos na daloy ng pamilihan.</p>
+</div>
+
+      <h3 class="quarter-label">4TH QUARTER</h3>
+
+      <div class="event">
+        <h3>Lesson 1 - Pambansang Kaunlaran</h3>
+        <div class="event-images"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/United_Nations_Headquarters,_Geneva.jpg" alt="Pambansang kaunlaran"></div>
+        <h4>Pambansang Kaunlaran</h4>
+        <p>Isang estado ng bansa kung saan tinatamasa ng mga mamamayan, kabilang ang nasa pinakamababang antas ng lipunan, ang malinaw na pag-unlad sa ekonomiya at pamumuhay.</p>
+
+        <h4>Mga Konsepto ng Pambansang Kaunlaran</h4>
+        <ol>
+          <li>Pagbabago</li>
+          <li>Pag-unlad</li>
+          <li>Pagsulong</li>
+          <li>Ebolusyon</li>
+        </ol>
+
+        <ul>
+          <li><b>Pagbabago:</b> proseso upang maging iba o magkaroon ng kaibahan sa lipunan at ekonomiya.</li>
+          <li><b>Pag-unlad:</b> pag-angat mula sa mababa tungo sa mas mataas na antas ng pamumuhay; ayon kay Amartya Sen, higit na mahalaga ang pag-unlad ng buhay ng tao kaysa pagtaas lang ng yaman ng ekonomiya.</li>
+          <li><b>Pagsulong:</b> pag-usad tungo sa layunin sa pamamagitan ng pagpapaunlad ng kakayahan, kaalaman, at abilidad.</li>
+          <li><b>Ebolusyon:</b> pangmatagalang pagbabago sa mga katangian sa paglipas ng panahon.</li>
+        </ul>
+
+        <h4>Dalawang Konsepto ng Pag-unlad (Todaro at Smith, 2012)</h4>
+        <ul>
+          <li><b>Tradisyunal:</b> nakatuon sa tuloy-tuloy na pagtaas ng income per capita.</li>
+          <li><b>Makabago:</b> dapat kumatawan sa malawakang pagbabago sa kabuuang sistemang panlipunan.</li>
+        </ul>
+
+        <h4>Mga Salik na Nakatutulong sa Pagsulong ng Ekonomiya</h4>
+        <ol>
+          <li>Likas na yaman</li>
+          <li>Yamang-tao</li>
+          <li>Kapital</li>
+          <li>Teknolohiya at inobasyon</li>
+        </ol>
+
+        <h4>Mga Palatandaan ng Pag-unlad</h4>
+        <ol>
+          <li>Makatwiran at dinamikong kaayusang panlipunan</li>
+          <li>Kasaganaan at kasarinlan</li>
+          <li>Kalayaan sa kahirapan at pagtaas ng antas ng pamumuhay</li>
+          <li>Sapat na serbisyong panlipunan</li>
+          <li>Katarungang panlipunan</li>
+        </ol>
+
+        <h4>Sukatan ng Kaunlaran Ayon sa United Nations</h4>
+        <ul>
+          <li>Ginagamit ang GDP at GNP, kasama ang <b>Human Development Index (HDI)</b>.</li>
+          <li>Sinusukat ng HDI ang kalusugan, edukasyon, at antas ng pamumuhay.</li>
+        </ul>
+
+        <h4>Antas ng Kaunlaran ng Bansa</h4>
+        <ul>
+          <li><b>Maunlad (Developed Economies):</b> mataas ang GDP, income per capita, at HDI.</li>
+          <li><b>Umuunlad (Developing Economies):</b> may lumalagong industriya ngunit hindi pa ganap ang industriyalisasyon.</li>
+          <li><b>Papaunlad (Underdeveloped Economies):</b> mababang antas ng industriyalisasyon, agrikultura, GDP, income per capita, at HDI.</li>
+        </ul>
+
+        <h4>Mga Tungkulin Para sa Pag-unlad ng Bansa</h4>
+        <ol>
+          <li>Suportahan ang pamahalaan.</li>
+          <li>Sundin at igalang ang batas.</li>
+          <li>Alagaan ang kapaligiran.</li>
+          <li>Tumulong sa paglaban sa korapsyon.</li>
+          <li>Maging produktibo.</li>
+          <li>Tangkilikin ang produktong Pilipino.</li>
+          <li>Magtipid ng enerhiya.</li>
+          <li>Makilahok sa mga gawaing pansibiko.</li>
+        </ol>
+      </div>
+
+      <div class="event">
+        <h3>Lesson 2 - Sektor ng Agrikultura</h3>
+        <div class="event-images"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Rice_harvesting.jpg" alt="Sektor ng agrikultura"></div>
+        <h4>Agrikultura</h4>
+        <p>Isang agham at sining na may kinalaman sa pagpaparami ng hayop at pagtatanim ng halaman. Mula ito sa salitang <b>ager</b> (lupa) at <b>cultura</b> (paglilinang).</p>
+
+        <h4>Mga Gawain sa Sektor ng Agrikultura</h4>
+        <ul>
+          <li>Pagsasaka</li>
+          <li>Pangingisda</li>
+          <li>Paghahayupan</li>
+          <li>Paggugubat o pagtotroso</li>
+        </ul>
+
+        <h4>Kahalagahan ng Agrikultura</h4>
+        <ol>
+          <li>Pinagmumulan ng pagkain.</li>
+          <li>Pinagkukunan ng hilaw na materyales.</li>
+          <li>Nagbibigay ng trabaho sa maraming Pilipino.</li>
+          <li>Nagpapasok ng dolyar sa bansa.</li>
+          <li>Pinagmumulan ng sobrang manggagawa para sa ibang sektor.</li>
+        </ol>
+
+        <h4>Mga Suliranin</h4>
+        <ul>
+          <li><b>Pagsasaka:</b> pagliit ng lupang sakahan, kakulangan sa pasilidad at suporta, epekto ng climate change.</li>
+          <li><b>Pangingisda:</b> mapanirang operasyon, polusyon, at kahirapan ng mangingisda.</li>
+          <li><b>Paghahayupan:</b> peste at sakit sa alagang hayop.</li>
+          <li><b>Paggugubat:</b> mabilis na pagkaubos ng likas na yaman.</li>
+        </ul>
+
+        <h4>Mahahalagang Patakaran at Batas</h4>
+        <ul>
+          <li>Land Registration Act of 1902</li>
+          <li>Public Land Act of 1902</li>
+          <li>Agricultural Land Reform Code of 1963</li>
+          <li>Atas ng Pangulo Blg. 2 at 27 (1972)</li>
+          <li>R.A. 6657 (CARL/CARP), 1988</li>
+        </ul>
+
+        <h4>Mga Ahensiyang Tumulong sa Agrikultura</h4>
+        <ul>
+          <li>Department of Agriculture (DA)</li>
+          <li>Bureau of Fisheries and Aquatic Resources (BFAR)</li>
+          <li>Bureau of Animal Industry (BAI)</li>
+          <li>Ecosystem Research and Development Bureau (ERDB)</li>
+          <li>Land Bank of the Philippines</li>
+        </ul>
+      </div>
+
+      <div class="event">
+        <h3>Lesson 3 - Sektor ng Industriya</h3>
+        <div class="event-images"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Manufacturing_plant.jpg" alt="Sektor ng industriya"></div>
+        <h4>Industriya</h4>
+        <p>Tumutukoy ito sa pagproseso ng hilaw na materyales upang makagawa ng produktong kailangan sa pamilihan.</p>
+
+        <h4>Sub-sektor ng Industriya</h4>
+        <ol>
+          <li>Pagmimina (Mining)</li>
+          <li>Pagmamanupaktura (Manufacturing)</li>
+          <li>Konstruksyon (Construction)</li>
+          <li>Utilities</li>
+        </ol>
+
+        <h4>Kahalagahan ng Industriya sa Pambansang Kaunlaran</h4>
+        <ol>
+          <li>Tumatanggap ng produkto mula sa agrikultura at serbisyo mula sa sektor ng paglilingkod.</li>
+          <li>Nagbibigay ng trabaho sa maraming Pilipino.</li>
+          <li>Nagpapasok ng dolyar sa bansa.</li>
+          <li>Gumagamit ng makabagong teknolohiya.</li>
+          <li>Gumagawa ng intermediate products para sa ibang produkto.</li>
+        </ol>
+
+        <h4>Pagkakaugnay ng Agrikultura at Industriya</h4>
+        <ul>
+          <li>Mula sa agrikultura ang maraming hilaw na sangkap ng industriya.</li>
+          <li>Mula sa industriya ang makinarya at kagamitang gamit ng agrikultura.</li>
+          <li>Parehong mahalaga ang dalawang sektor sa produksyon at kita ng ekonomiya.</li>
+        </ul>
+
+        <h4>Mga Suliranin ng Industriya</h4>
+        <ol>
+          <li>Kakulangan sa pondo at matinding kompetisyon</li>
+          <li>Paghina ng lokal na industriya</li>
+          <li>Pagbabago sa demand ng pamilihan</li>
+        </ol>
+
+        <h4>Mga Patakarang Pang-ekonomiya</h4>
+        <ul>
+          <li>Filipino First Policy</li>
+          <li>Oil Deregulation Law (R.A. 8479)</li>
+          <li>Microfinancing</li>
+          <li>Retail Trade Liberalization Act (R.A. 8762)</li>
+          <li>Build-Operate-Transfer (R.A. 6957)</li>
+        </ul>
+
+        <h4>Mga Ahensiyang Tumulong sa Industriya</h4>
+        <ul>
+          <li>Department of Trade and Industry (DTI)</li>
+          <li>Board of Investments (BOI)</li>
+          <li>Philippine Economic Zone Authority (PEZA)</li>
+          <li>Securities and Exchange Commission (SEC)</li>
+        </ul>
+      </div>
+
+      <div class="event">
+        <h3>Lesson 4 - Sektor ng Paglilingkod</h3>
+        <div class="event-images"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Call_center.jpg" alt="Sektor ng paglilingkod"></div>
+        <h4>Sektor ng Paglilingkod</h4>
+        <p>Ito ang sektor na umaalalay sa produksyon, distribusyon, kalakalan, at pagkonsumo ng produkto sa loob at labas ng bansa. Kilala rin ito bilang tersaryang sektor.</p>
+
+        <h4>Pormal na Sektor sa Ilalim ng Paglilingkod</h4>
+        <ul>
+          <li>Transportasyon, komunikasyon, at imbakan</li>
+          <li>Kalakalan</li>
+          <li>Pananalapi</li>
+          <li>Paupahang bahay at real estate</li>
+          <li>Pribado at pampublikong paglilingkod</li>
+        </ul>
+
+        <h4>Mga Ahensiyang Tumutulong</h4>
+        <ul>
+          <li>DOLE</li>
+          <li>OWWA</li>
+          <li>POEA</li>
+          <li>TESDA</li>
+          <li>PRC</li>
+          <li>CHED</li>
+        </ul>
+
+        <h4>Mga Batas sa Karapatan ng Manggagawa</h4>
+        <ul>
+          <li>Artikulo 94 - Holiday Pay</li>
+          <li>R.A. 6727 - Wage Rationalization Act</li>
+          <li>Artikulo 91-93 - Premium Pay</li>
+          <li>Artikulo 87 - Overtime Pay</li>
+          <li>Artikulo 86 - Night Shift Differential</li>
+          <li>Artikulo 95 - Service Incentive Leave</li>
+          <li>P.D. 851 - 13th Month Pay</li>
+        </ul>
+
+        <h4>Karagdagang Konsepto</h4>
+        <ul>
+          <li><b>Kontraktuwalisasyon:</b> trabahong kadalasang 5 buwan lamang ang kontrata.</li>
+          <li><b>Brain Drain:</b> paglipat ng mga manggagawa sa ibang bansa.</li>
+          <li>Karaniwang regular working hours: 8 oras kada araw.</li>
+        </ul>
+      </div>
+
+      <div class="event">
+        <h3>Lesson 5 - Impormal na Sektor</h3>
+        <div class="event-images"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Street_food_vendors_at_Naga_People%27s_Mall.jpg" alt="Impormal na sektor"></div>
+        <h4>Impormal na Sektor</h4>
+        <p>Sektor ng ekonomiya na walang pormal na dokumento o rehistro sa pamahalaan. Ang kita nito ay karaniwang hindi naisasama sa GDP.</p>
+
+        <h4>Halimbawa</h4>
+        <ol>
+          <li>Nagtitinda sa kalsada</li>
+          <li>Pedicab driver</li>
+          <li>Karpintero</li>
+          <li>Hindi rehistradong pampublikong sasakyan</li>
+        </ol>
+
+        <h4>Katangian</h4>
+        <ol>
+          <li>Hindi nakarehistro sa pamahalaan.</li>
+          <li>Hindi regular na nagbabayad ng buwis.</li>
+          <li>Walang pormal na balangkas sa pagnenegosyo.</li>
+        </ol>
+
+        <h4>Kahalagahan</h4>
+        <ol>
+          <li>Nagbibigay ng hanapbuhay sa hindi makapasok sa pormal na trabaho.</li>
+          <li>Nagbibigay ng murang produkto at serbisyo sa mamimili.</li>
+          <li>Nagsisilbing pansalo sa panahon ng matinding pangangailangan.</li>
+        </ol>
+
+        <h4>Epekto sa Ekonomiya</h4>
+        <ol>
+          <li>Pagbaba ng nakokolektang buwis</li>
+          <li>Banta sa kapakanan ng mamimili</li>
+          <li>Paglaganap ng ilang ilegal na gawain</li>
+        </ol>
+
+        <h4>Mga Batas at Programa</h4>
+        <ul>
+          <li>R.A. 8425 - Social Reform and Poverty Alleviation Act</li>
+          <li>R.A. 9710 - Magna Carta of Women</li>
+          <li>R.A. 7796 - TESDA Act</li>
+          <li>R.A. 8282 - Social Security Act</li>
+          <li>R.A. 7875 - National Health Insurance Act</li>
+          <li>DILP, SEA-K, ISLA, CWP, at 4Ps</li>
+        </ul>
+      </div>
+
+      <div class="event">
+        <h3>Lesson 6 - Kalakalang Panlabas</h3>
+        <div class="event-images"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Container_Ship.jpg" alt="Kalakalang panlabas"></div>
+        <h4>Kalakalang Panlabas</h4>
+        <p>Palitan ng produkto at serbisyo sa pagitan ng mga bansa dahil walang bansang kayang tugunan ang lahat ng pangangailangan nito nang mag-isa.</p>
+
+        <h4>Mahahalagang Termino</h4>
+        <ul>
+          <li><b>Eksport (Pagluluwas):</b> pagpapadala ng produkto at serbisyo sa ibang bansa.</li>
+          <li><b>Import (Pag-aangkat):</b> pagbili ng kalakal mula sa ibang bansa.</li>
+          <li><b>Bilateral:</b> kalakalan sa pagitan ng dalawang bansa.</li>
+          <li><b>Bloc:</b> kalakalan sa pagitan ng isang bansa at isang organisasyon.</li>
+        </ul>
+
+        <h4>Dahilan ng Kalakalang Panlabas</h4>
+        <ol>
+          <li>Pagkakaiba ng teknolohiya</li>
+          <li>Pagkakaiba sa pinagkukunang yaman</li>
+          <li>Pagkakaiba sa panlasa</li>
+          <li>Pagkakaiba sa halaga ng produksyon</li>
+        </ol>
+
+        <h4>Patakarang Umaapekto sa Kalakalan</h4>
+        <ul>
+          <li><b>Taripa (Tariff):</b> buwis sa inaangkat na produkto.</li>
+          <li><b>Kota (Quota):</b> limitasyon sa dami ng produktong maaaring pumasok.</li>
+          <li><b>Subsidy:</b> tulong ng gobyerno upang mapababa ang gastos sa produksyon.</li>
+        </ul>
+
+        <h4>Batayan ng Kalakalan (David Ricardo)</h4>
+        <ul>
+          <li><b>Absolute Advantage:</b> mas maraming nalilikhang produkto gamit ang mas kaunting salik ng produksyon.</li>
+          <li><b>Comparative Advantage:</b> pagdadalubhasa sa produktong mas mahusay gawin ng bansa kumpara sa iba.</li>
+        </ul>
+
+        <h4>Balance of Trade (BOT)</h4>
+        <ul>
+          <li><b>Trade Deficit:</b> mas mataas ang import kaysa eksport.</li>
+          <li><b>Trade Surplus:</b> mas mataas ang eksport kaysa import.</li>
+        </ul>
+
+        <h4>Kabutihan at Di-kabutihan ng Pakikipagkalakalan</h4>
+        <ul>
+          <li><b>Kabutihan:</b> mas maraming pagpipiliang produkto, mas mataas na kalidad, at mas malawak na pamilihan.</li>
+          <li><b>Di-kabutihan:</b> pag-asa sa imported na produkto, paghina ng lokal na pagkamalikhain, at pagpasok ng dayuhang kulturang maaaring makabura sa lokal na identidad.</li>
+        </ul>
+      </div>
+
+      <div class="event">
+        <h3>Lesson 7 - Pandaigdigang Samahan at Programa sa Kalakalan</h3>
+        <div class="event-images"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/ASEAN_Symbol_of_Unity_statue.jpg" alt="Pandaigdigang samahan"></div>
+        <h4>Samahang Pandaigdigang Pang-ekonomiko</h4>
+        <ul>
+          <li><b>WTO (1995):</b> namamahala sa pandaigdigang patakaran sa kalakalan at tumutulong sa pag-alis ng hadlang sa kalakalan.</li>
+          <li><b>APEC (1989):</b> nagsusulong ng kaunlarang pang-ekonomiya at kooperasyong teknikal sa rehiyong Asia-Pacific.</li>
+          <li><b>ASEAN (1967):</b> nagtataguyod ng malayang kalakalan; nabuo ang AFTA noong 1992.</li>
+        </ul>
+
+        <h4>Mga Programang Nagtataguyod sa Kalakalang Panlabas</h4>
+        <ol>
+          <li>Liberalisasyon sa sektor ng pagbabangko (R.A. 7721)</li>
+          <li>Foreign Trade Services Corps (FTSC)</li>
+          <li>Trade and Industry Information Center (TIIC)</li>
+          <li>Center for Industrial Competitiveness</li>
+        </ol>
+
+        <h4>Karagdagang Impormasyon</h4>
+        <ul>
+          <li><b>Liberalisasyon:</b> pagtanggal ng kota at taripa.</li>
+          <li><b>Deregulasyon:</b> pagbawas ng pakikialam ng pamahalaan sa kalakalan.</li>
+          <li><b>Pribatisasyon:</b> pagbebenta ng pag-aari ng gobyerno sa pribadong kompanya.</li>
+          <li><b>Dumping:</b> pagdagsa ng sobrang kalakal ng mas malakas na bansa sa mas mahinang bansa.</li>
+          <li><b>Balance of Payments:</b> talaan ng transaksyon pang-ekonomiya ng bansa sa iba pang bahagi ng mundo.</li>
+        </ul>
+      </div>
+
+      <div class="event"><h3>Reflection</h3><div class="event-images"></div><p>Sa ikaapat na markahan, mas lumalim ang pag-unawa ko sa pambansang kaunlaran at sa papel ng iba't ibang sektor ng ekonomiya tulad ng agrikultura, industriya, at paglilingkod. Naging malinaw sa akin na mahalaga ang bawat sektor dahil magkakaugnay ang mga ito sa paglikha ng trabaho, pagtaas ng kita ng bansa, at pagtugon sa pangangailangan ng mamamayan. Natutunan ko rin ang kalagayan ng impormal na sektor, kung paano ito nakatutulong sa kabuhayan ng marami, at kung bakit kailangan pa rin ng sapat na proteksyon at suporta mula sa pamahalaan. Sa aralin tungkol sa kalakalang panlabas at mga pandaigdigang samahan, naunawaan ko kung paano naaapektuhan ng mga polisiya tulad ng taripa, quota, at subsidy ang presyo at daloy ng produkto. Sa kabuuan, mas naging mulat ako sa mga isyung pang-ekonomiya at sa responsibilidad natin bilang mamamayan sa pagsuporta sa pag-unlad ng bansa.</p>
+      </div>
+    </div>
+</section>
+
+<section id="gallery">
+<h2>TLE/ICT</h2>
+    <p>1st, 2nd, 3rd, and 4th Quarter lesson contents for TLE/ICT.</p>
+        <div class="projects-grid" style="grid-template-columns: repeat(1, 1fr);">
+      <h3 class="quarter-label">1ST QUARTER</h3>
+      <div class="event">
+        <h3>Q1L1 - XHTML</h3>
+        <h5>Lesson Content</h5>
+        <p>XHTML or <b>eXtensible HyperText Markup Language</b> is a stricter and cleaner version of HTML that follows clearer coding rules.</p>
+        <h5>Key Points</h5>
+        <ul>
+          <li>XHTML uses proper nesting, proper tag closing, lowercase elements, and one root element.</li>
+          <li>Attributes should be lowercase and values should be enclosed in quotes.</li>
+          <li>Images should include alternate text and special characters like ampersands in URLs must be written correctly.</li>
+        </ul>
+        <h5>Browser Output</h5>
+        <p>Output is at the bottom.</p>
+        <h5>Reflection</h5>
+        <p>I learned that writing clean and correct XHTML helps webpages become more organized, readable, and compatible with browsers.</p>
+      </div>
+
+      <div class="event">
+        <h3>Q1L2 - HTML Lists</h3>
+        <h5>Lesson Content</h5>
+        <p>HTML lists are used to organize information using ordered lists, unordered lists, and description lists.</p>
+        <h5>Key Points</h5>
+        <ul>
+          <li><b>ol</b> creates numbered lists, <b>ul</b> creates bulleted lists, and <b>dl</b> creates definition lists.</li>
+          <li>Ordered lists can use different numbering styles and starting values.</li>
+          <li>Lists can be nested to show levels or hierarchy of information.</li>
+        </ul>
+        <h5>Browser Output</h5>
+        <p>Output is at the bottom.</p>
+        <h5>Reflection</h5>
+        <p>I learned that lists make information easier to present and help organize content clearly on a webpage.</p>
+      </div>
+
+      <div class="event">
+        <h3>Q1L3 - HTML Tables</h3>
+        <h5>Lesson Content</h5>
+        <p>HTML tables organize data into rows and columns using <b>table</b>, <b>tr</b>, and <b>td</b> tags.</p>
+        <h5>Key Points</h5>
+        <ul>
+          <li>Tables are useful for arranging data and structuring sections of a webpage.</li>
+          <li>Attributes such as <b>border</b>, <b>width</b>, <b>bgcolor</b>, <b>cellpadding</b>, and <b>cellspacing</b> affect table appearance.</li>
+          <li>Rows and cells can also be styled using alignment, height, width, and background settings.</li>
+        </ul>
+        <h5>Browser Output</h5>
+        <p>Output is at the bottom.</p>
+        <h5>Reflection</h5>
+        <p>I learned how tables help present data neatly and make webpage layouts more structured and organized.</p>
+      </div>
+
+      <div class="event">
+        <h3>Q1L4 - HTML Tables 2</h3>
+        <h5>Lesson Content</h5>
+        <p>This lesson focuses on advanced table use such as merging cells, nesting tables, and placing images inside table cells.</p>
+        <h5>Key Points</h5>
+        <ul>
+          <li><b>colspan</b> merges cells horizontally and <b>rowspan</b> merges cells vertically.</li>
+          <li>Tables can be nested inside other tables to improve layout and structure.</li>
+          <li>Images can be added inside table cells to create richer page content.</li>
+        </ul>
+        <h5>Browser Output</h5>
+        <p>Output is at the bottom.</p>
+        <h5>Reflection</h5>
+        <p>I learned that combining and nesting table cells gives more control over webpage layout and design.</p>
+      </div>
+
+      <div class="event">
+        <h3>Q1L5 - Hyperlinks</h3>
+        <h5>Lesson Content</h5>
+        <p>Hyperlinks connect one page, document, email, or section to another using the <b>a</b> tag and the <b>href</b> attribute.</p>
+        <h5>Key Points</h5>
+        <ul>
+          <li>There are absolute URLs, relative URLs, and named anchors.</li>
+          <li>The <b>target</b> attribute controls where the link opens, such as the same page or a new window.</li>
+          <li>Images can also be used as clickable links to pages or websites.</li>
+        </ul>
+        <h5>Browser Output</h5>
+        <p>Output is at the bottom.</p>
+        <h5>Reflection</h5>
+        <p>I learned that hyperlinks are important because they connect pages and make websites easier to navigate.</p>
+      </div>
+
+      <div class="event">
+        <h3>Q1L6 - HTML Forms</h3>
+        <h5>Lesson Content</h5>
+        <p>HTML forms collect user input and send information through fields such as textboxes, passwords, checkboxes, radio buttons, and buttons.</p>
+        <h5>Key Points</h5>
+        <ul>
+          <li>The <b>form</b> tag uses attributes like <b>action</b> and <b>method</b> to control where and how data is sent.</li>
+          <li>The <b>input</b> element can create many field types depending on the value of its <b>type</b> attribute.</li>
+          <li>HTML5 adds newer input types such as <b>email</b>, <b>date</b>, <b>number</b>, <b>range</b>, and <b>url</b>.</li>
+        </ul>
+        <h5>Browser Output</h5>
+        <p>Output is at the bottom.</p>
+        <h5>Reflection</h5>
+        <p>I learned that forms are useful for gathering information from users in an organized and functional way.</p>
+      </div>
+
+      <div class="event">
+        <h3>Q1L7 - HTML Forms 2</h3>
+        <h5>Lesson Content</h5>
+        <p>This lesson continues forms by introducing textboxes, text areas, wrapping, and radio buttons.</p>
+        <h5>Key Points</h5>
+        <ul>
+          <li>Textboxes are single-line input fields, while <b>textarea</b> creates larger multi-line input areas.</li>
+          <li>Text areas use attributes like <b>rows</b>, <b>cols</b>, and <b>wrap</b>.</li>
+          <li>Radio buttons allow the user to choose only one option from a group.</li>
+        </ul>
+        <h5>Browser Output</h5>
+        <p>Output is at the bottom.</p>
+        <h5>Reflection</h5>
+        <p>I learned how to design more detailed forms by using different kinds of text fields and single-choice selections.</p>
+      </div>
+
+      <div class="event">
+        <h3>Q1L8 - HTML Forms 3</h3>
+        <h5>Lesson Content</h5>
+        <p>This lesson adds checkboxes, drop-down menus, email feedback forms, submit and reset buttons, and file uploads.</p>
+        <h5>Key Points</h5>
+        <ul>
+          <li>Checkboxes allow none, one, or many choices to be selected.</li>
+          <li>Drop-down menus use <b>select</b> and <b>option</b> to present choices neatly.</li>
+          <li>Forms can include submit, reset, email feedback, and file upload features for more complete interaction.</li>
+        </ul>
+        <h5>Browser Output</h5>
+        <p>Output is at the bottom.</p>
+        <h5>Reflection</h5>
+        <p>I learned that advanced form controls make webpages more interactive and allow users to send different kinds of information.</p>
+      </div>
+
+      <h3 class="quarter-label">2ND QUARTER</h3>
+      <div class="event">
+        <h3>Q2L1 - Introduction to CSS</h3>
+        <h5>Lesson Content</h5>
+        <p>CSS stands for <b>Cascading Style Sheets</b>. It controls webpage design and separates structure from presentation.</p>
+        <h5>Layers of a Webpage</h5>
+        <ul>
+          <li>Content Layer (HTML)</li>
+          <li>Presentation Layer (CSS)</li>
+          <li>Behavior Layer (JavaScript)</li>
+        </ul>
+        <h5>Browser Output</h5>
+        <p>Output is at the bottom.</p>
+        <h5>Reflection</h5>
+        <p>I learned that CSS makes web pages cleaner, more readable, and easier to style consistently.</p>
+      </div>
+
+      <div class="event">
+        <h3>Q2L2 - Types of CSS</h3>
+        <h5>Lesson Content</h5>
+        <p>There are three ways to apply CSS: Inline, Internal, and External.</p>
+        <ul>
+          <li><b>Inline</b>: Style is written inside an element tag.</li>
+          <li><b>Internal</b>: Style is written in a <b>style</b> tag in the <b>head</b>.</li>
+          <li><b>External</b>: Style is written in a separate <b>.css</b> file.</li>
+        </ul>
+        <h5>Browser Output</h5>
+        <p>Output is at the bottom.</p>
+        <h5>Reflection</h5>
+        <p>I learned when to use each CSS type to keep code organized and reusable.</p>
+      </div>
+
+      <div class="event">
+        <h3>Q2L3 - Display, Span, and Div</h3>
+        <h5>Lesson Content</h5>
+        <p>I learned how the display property works and how <b>span</b> and <b>div</b> help group content for styling.</p>
+        <h5>Browser Output</h5>
+        <div class="event-images">
+          <img src="spandiv1.png" alt="Lesson 3A">
+          <img src="spandiv2.png" alt="Lesson 3B">
+          <img src="spandiv3.png" alt="Lesson 3C">
+        </div>
+        <h5>Reflection</h5>
+        <p>Layout control is important in making a clean and flexible website.</p>
+      </div>
+
+      <div class="event">
+        <h3>Q2L4 - Classes and Selectors</h3>
+        <h5>Lesson Content</h5>
+        <p>I learned how classes and selectors apply specific styles to webpage elements.</p>
+        <h5>Browser Output</h5>
+        <div class="event-images">
+          <img src="selecta1.png" alt="Lesson 4A">
+          <img src="selecta2.png" alt="Lesson 4B">
+          <img src="selecta3.png" alt="Lesson 4C">
+        </div>
+        <h5>Reflection</h5>
+        <p>This lesson made my design approach more structured and easier to manage.</p>
+      </div>
+
+      <div class="event">
+        <h3>Q2L5 - CSS Selectors</h3>
+        <h5>Lesson Content</h5>
+        <p>I discovered element, class, ID, and descendant selectors and how each one targets content.</p>
+        <h5>Browser Output</h5>
+        <div class="event-images">
+          <img src="cssselecta1.png" alt="Lesson 5A">
+          <img src="cssselecta2.png" alt="Lesson 5B">
+          <img src="cssselecta3.png" alt="Lesson 5C">
+          <img src="cssselecta4.png" alt="Lesson 5D">
+        </div>
+        <h5>Reflection</h5>
+        <p>Using the correct selector makes styling faster and more precise.</p>
+      </div>
+
+      <div class="event">
+        <h3>Q2L6 - Dimensions and Pseudo-Classes</h3>
+        <h5>Lesson Content</h5>
+        <p>I learned width, height, and padding, and how pseudo-classes add interactivity to elements.</p>
+        <h5>Browser Output</h5>
+        <div class="event-images">
+          <img src="pseudo1.png" alt="Lesson 6A">
+          <img src="pseudo2.png" alt="Lesson 6B">
+          <img src="pseudo3.png" alt="Lesson 6C">
+          <img src="pseudo4.png" alt="Lesson 6D">
+        </div>
+        <h5>Reflection</h5>
+        <p>Pseudo-classes improve user experience by reacting to hover, click, and focus actions.</p>
+      </div>
+
+      <h3 class="quarter-label">3RD QUARTER</h3>
+      <div class="event">
+        <h3>Q3L1 - Intro to JavaScript</h3>
+        <h5>Lesson Content</h5>
+        <p>JavaScript is a powerful, client-side, interpreted scripting language created by Brendan Eich. It is case-sensitive and embedded in HTML to make websites interactive.</p>
+        <h5>Key Points</h5>
+        <ul>
+          <li>Scripted and interpreted language that runs through a web browser.</li>
+          <li>Supports client-side scripting and object-oriented programming concepts.</li>
+          <li>Main terms: objects, methods, properties, events, parameters, and type conversion.</li>
+        </ul>
+        <h5>Browser Output</h5>
+        <p>Output is at the bottom.</p>
+        <h5>Reflection</h5>
+        <p>I learned that JavaScript is the behavior layer of a webpage and is essential for building interactive web experiences.</p>
+      </div>
+
+      <div class="event">
+        <h3>Q3L2 - More About JavaScript</h3>
+        <h5>Lesson Content</h5>
+        <p>JavaScript is client-side, high-level, interpreted, and object-based. It can react to events, validate data, create cookies, and improve web page behavior.</p>
+        <h5>Key Points</h5>
+        <ul>
+          <li>Can process code locally for faster interaction.</li>
+          <li>Works with CSS to produce dynamic effects in web pages.</li>
+          <li>Limitations include browser support issues and exposed source code.</li>
+        </ul>
+        <h5>Browser Output</h5>
+        <p>Output is at the bottom.</p>
+        <h5>Reflection</h5>
+        <p>I understood both the strengths and risks of JavaScript, especially how it improves user interaction but should be coded carefully.</p>
+      </div>
+
+      <div class="event">
+        <h3>Q3L3 - JavaScript Syntax</h3>
+        <h5>Lesson Content</h5>
+        <p>This lesson focuses on syntax basics and standards like W3C, DOM, and parsing. JavaScript syntax uses quotes, comments, and operators for clear instructions.</p>
+        <h5>Key Points</h5>
+        <ul>
+          <li>W3C helps maintain compatibility of web standards.</li>
+          <li>DOM allows access and manipulation of webpage elements.</li>
+          <li>Syntax tools include single-line and multi-line comments plus string concatenation.</li>
+        </ul>
+        <h5>Browser Output</h5>
+        <p>Output is at the bottom.</p>
+        <h5>Reflection</h5>
+        <p>I realized that understanding syntax rules is important to avoid errors and write readable JavaScript code.</p>
+      </div>
+
+      <div class="event">
+        <h3>Q3L4 - Variables and Operators</h3>
+        <h5>Lesson Content</h5>
+        <p>Variables store data that can change over time, while operators are used to perform calculations, assignments, and comparisons in JavaScript expressions.</p>
+        <h5>Key Points</h5>
+        <ul>
+          <li>Data types include string, number, boolean, function, object, array, null, and undefined.</li>
+          <li>Variables may be declared with <b>var</b> and can be local or global.</li>
+          <li>Operator groups: arithmetic, assignment, and comparison operators.</li>
+        </ul>
+        <h5>Browser Output</h5>
+        <p>Output is at the bottom.</p>
+        <h5>Reflection</h5>
+        <p>I learned that correct variable use and operator choices are important for accurate and efficient coding.</p>
+      </div>
+
+      <div class="event">
+        <h3>Q3L5 - JavaScript Operations and Functions</h3>
+        <h5>Lesson Content</h5>
+        <p>JavaScript operations include concatenation and logical operators. Functions are reusable blocks of code that can execute tasks and return values.</p>
+        <h5>Key Points</h5>
+        <ul>
+          <li>The <b>+</b> operator can add numbers or concatenate strings.</li>
+          <li>Logical operators like <b>&amp;&amp;</b> and <b>||</b> evaluate conditions.</li>
+          <li>Functions improve code reusability and can return computed results.</li>
+        </ul>
+        <h5>Browser Output</h5>
+        <p>Output is at the bottom.</p>
+        <h5>Reflection</h5>
+        <p>I understood how functions help organize programs and avoid repeating the same code.</p>
+      </div>
+
+      <div class="event">
+        <h3>Q3L6 - Getting Started with JavaScript</h3>
+        <h5>Lesson Content</h5>
+        <p>This lesson introduces the <b>&lt;script&gt;</b> tag, script placement (head/body/external), and common JavaScript objects and event handling syntax.</p>
+        <h5>Key Points</h5>
+        <ul>
+          <li>JavaScript code can be placed in head, body, both, or external files.</li>
+          <li>Common objects include <b>window</b>, <b>document</b>, <b>math</b>, and <b>navigator</b>.</li>
+          <li>Events and event handlers connect user actions (click, keypress, load) to JavaScript code.</li>
+        </ul>
+        <h5>Browser Output</h5>
+        <p>Output is at the bottom.</p>
+        <h5>Reflection</h5>
+        <p>I learned how to begin coding JavaScript in HTML and how event handling makes webpages interactive and responsive.</p>
+      </div>
+
+      <h3 class="quarter-label">4TH QUARTER</h3>
+      <div class="event">
+        <h3>Q4L1 - Events and Pop-up Boxes</h3>
+        <h5>Lesson Content</h5>
+        <p>This lesson introduces JavaScript events, event handlers, and the use of pop-up boxes such as alert, prompt, and confirm.</p>
+        <h5>Key Points</h5>
+        <ul>
+          <li>Events can be triggered by clicks, key presses, form submission, page load, and other user actions.</li>
+          <li>Event handlers like <b>onclick</b>, <b>onload</b>, <b>onsubmit</b>, <b>onmouseover</b>, and <b>onmouseout</b> make pages responsive.</li>
+          <li>Pop-up boxes are used for warnings, asking for input, and confirming actions.</li>
+        </ul>
+        <h5>Browser Output</h5>
+        <p>Output is at the bottom.</p>
+        <h5>Reflection</h5>
+        <p>I learned that events and pop-up boxes help webpages react to users and guide them through different actions.</p>
+      </div>
+
+      <div class="event">
+        <h3>Q4L2 - Conditions, Controls, and Loops</h3>
+        <h5>Lesson Content</h5>
+        <p>This lesson covers decision-making in JavaScript using conditional statements such as <b>if</b>, <b>if-else</b>, <b>if-else-if</b>, and <b>switch</b>.</p>
+        <h5>Key Points</h5>
+        <ul>
+          <li>Conditional statements allow different actions depending on whether a condition is true or false.</li>
+          <li>The <b>if-else-if</b> statement is useful when checking multiple possible answers.</li>
+          <li>The <b>switch</b> statement is a cleaner way to handle many possible results from one value.</li>
+        </ul>
+        <h5>Browser Output</h5>
+        <p>Output is at the bottom.</p>
+        <h5>Reflection</h5>
+        <p>I learned how JavaScript can make decisions and respond differently based on user input or program conditions.</p>
+      </div>
+
+      <div class="event">
+        <h3>Q4L3 - Functions</h3>
+        <h5>Lesson Content</h5>
+        <p>Functions are reusable blocks of code that perform a task when called and may accept parameters or return values.</p>
+        <h5>Key Points</h5>
+        <ul>
+          <li>Functions are defined with the <b>function</b> keyword followed by a name and parentheses.</li>
+          <li>Parameters provide additional information for a function to process.</li>
+          <li>The <b>return</b> statement gives back a value that can be saved or reused.</li>
+        </ul>
+        <h5>Browser Output</h5>
+        <p>Output is at the bottom.</p>
+        <h5>Reflection</h5>
+        <p>I learned that functions make programs more organized because I can reuse code instead of writing the same steps again and again.</p>
+      </div>
+
+      <div class="event">
+        <h3>Q4L4 - Loops</h3>
+        <h5>Lesson Content</h5>
+        <p>Loops repeat a block of code until a condition is met, making repeated tasks faster and easier to manage.</p>
+        <h5>Key Points</h5>
+        <ul>
+          <li><b>for</b> loops are useful when the number of repetitions is known.</li>
+          <li><b>while</b> and <b>do-while</b> loops repeat while a condition stays true.</li>
+          <li><b>break</b> stops a loop, while <b>continue</b> skips a step and moves to the next cycle.</li>
+        </ul>
+        <h5>Browser Output</h5>
+        <p>Output is at the bottom.</p>
+        <h5>Reflection</h5>
+        <p>I learned that loops save time and make coding more efficient when the same action needs to happen many times.</p>
+      </div>
+
+      <div class="event">
+        <h3>Q4L5 - Strings, Arrays, Date, and Math Objects</h3>
+        <h5>Lesson Content</h5>
+        <p>This lesson introduces built-in JavaScript objects used to work with text, grouped data, dates, time, and mathematical operations.</p>
+        <h5>Key Points</h5>
+        <ul>
+          <li>String objects can manipulate text using properties and methods like <b>length</b>, <b>replace()</b>, <b>split()</b>, and <b>toUpperCase()</b>.</li>
+          <li>Array objects store multiple values and use methods like <b>push()</b>, <b>pop()</b>, <b>sort()</b>, and <b>join()</b>.</li>
+          <li>Date objects access current date and time, while Math objects help perform computations and rounding.</li>
+        </ul>
+        <h5>Browser Output</h5>
+        <p>Output is at the bottom.</p>
+        <h5>Reflection</h5>
+        <p>I learned how built-in objects make JavaScript more powerful by helping me manage text, lists, dates, and calculations more easily.</p>
+      </div>
+
+      <div class="event">
+        <h3>Q4L6 - Timing and Math Object</h3>
+        <h5>Lesson Content</h5>
+        <p>This lesson explains JavaScript timing functions like <b>setTimeout()</b> and <b>clearTimeout()</b> together with Math object properties and methods.</p>
+        <h5>Key Points</h5>
+        <ul>
+          <li><b>setTimeout()</b> runs a statement or function after a specified delay in milliseconds.</li>
+          <li><b>clearTimeout()</b> cancels a scheduled timeout before it runs.</li>
+          <li>The Math object includes useful values and methods such as <b>PI</b>, <b>random()</b>, <b>round()</b>, <b>sqrt()</b>, and <b>pow()</b>.</li>
+        </ul>
+        <h5>Browser Output</h5>
+        <p>Output is at the bottom.</p>
+        <h5>Reflection</h5>
+        <p>I learned that timing functions and math tools can make webpages more dynamic and useful for real computations.</p>
+      </div>
+
+      <div class="tle-code-wrap">
+        <h3 class="quarter-label">TLE SAMPLE CODES (CAROUSEL)</h3>
+        <div class="tle-code-carousel" id="tleCodeCarousel">
+          <div class="tle-code-header">
+            <span class="tle-code-counter" id="tleCodeCounter">1 / 24</span>
+            <div class="tle-code-nav">
+              <button type="button" data-dir="prev">PREV</button>
+              <button type="button" data-dir="next">NEXT</button>
+            </div>
+          </div>
+          <div class="tle-code-viewport">
+            <div class="tle-code-track" id="tleCodeTrack"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+</section>
+
+<section id="contact">
+<h2>Socials</h2>
+    <div class="socials">
+      <a href="https://www.facebook.com/share/178rkFdNDB/?mibextid=wwXIfr" target="_blank"><img src="https://img.icons8.com/ios-filled/50/ffffff/facebook-new.png" alt="Facebook">Facebook</a>
+      <a href="https://www.instagram.com/z1ckk_k?igsh=MXFyd3RoeGgwbndzNQ%3D%3D&utm_source=qr" target="_blank"><img src="https://img.icons8.com/ios-filled/50/ffffff/instagram-new.png" alt="Instagram">Instagram</a>
+      <a href="https://www.tiktok.com/@z1ckk_k?_t=ZS-90eVkSbOCO2&_r=1" target="_blank"><img src="https://img.icons8.com/ios-filled/50/ffffff/tiktok.png" alt="TikTok">TikTok</a>
+      <a href="https://x.com/zeddylovesu?s=21" target="_blank"><img src="https://img.icons8.com/ios-filled/50/ffffff/twitter.png" alt="X (Twitter)">X</a>
+    </div>
+</section>
+</div>
+
+<div id="popup" onclick="closePopup(event)">
+<button id="popupClose" type="button" aria-label="Close image">x</button>
+<img id="popupImg" alt="Expanded image">
+</div>
+
+<div id="logoutConfirm">
+<div class="confirm-box">
+<h3>Log Out</h3>
+<p>Are you sure you want to log out?</p>
+<div class="confirm-buttons">
+<button class="cancel" onclick="closeLogoutConfirm()">Cancel</button>
+<button class="proceed" onclick="logout()">Proceed</button>
+</div>
+</div>
+</div>
+
+<script>
+function login(){
+  const user=document.getElementById("username").value.trim();
+  const pass=document.getElementById("password").value.trim();
+  if(user && pass){
+    document.getElementById("loginPage").style.display="none";
+    document.getElementById("portfolio").style.display="block";
+  }else{
+    document.getElementById("error").innerText="Please enter a username and password";
+  }
+}
+
+function showLogoutConfirm(){
+  document.getElementById("logoutConfirm").style.display="flex";
+}
+
+function closeLogoutConfirm(){
+  document.getElementById("logoutConfirm").style.display="none";
+}
+
+function logout(){
+  document.getElementById("logoutConfirm").style.display="none";
+  document.getElementById("portfolio").style.display="none";
+  document.getElementById("loginPage").style.display="flex";
+  document.getElementById("username").value="";
+  document.getElementById("password").value="";
+  const search=document.getElementById("searchBar");
+  if(search) search.value="";
+  showPage("home", document.querySelectorAll(".nav-btn")[0]);
+}
+
+function triggerClickAnimation(el){
+  if(!el) return;
+  el.classList.remove("clicked");
+  void el.offsetWidth;
+  el.classList.add("clicked");
+  window.setTimeout(()=>el.classList.remove("clicked"),320);
+}
+
+function showPage(page,button){
+  const sections=document.querySelectorAll("section");
+  sections.forEach(sec=>{
+    sec.classList.remove("active");
+    sec.classList.remove("section-clicked");
+  });
+  const target=document.getElementById(page);
+  if(target){
+    target.classList.add("active");
+    void target.offsetWidth;
+    target.classList.add("section-clicked");
+  }
+  const buttons=document.querySelectorAll(".nav-btn");
+  buttons.forEach(btn=>btn.classList.remove("active"));
+  if(button){
+    button.classList.add("active");
+    triggerClickAnimation(button);
+  }
+}
+
+function handleSearch(event){
+  if(event.key!=="Enter") return;
+  const query=event.target.value.toLowerCase();
+  const buttons=document.querySelectorAll(".nav-btn");
+  if(query.includes("personal") || query.includes("about")) showPage("about", buttons[1]);
+  else if(query.includes("event")) showPage("tle", buttons[2]);
+  else if(query.includes("araling") || query.includes("ap")) showPage("ap", buttons[3]);
+  else if(query.includes("tle") || query.includes("ict")) showPage("gallery", buttons[4]);
+  else if(query.includes("social") || query.includes("contact")) showPage("contact", buttons[5]);
+  else showPage("home", buttons[0]);
+}
+
+function zoom(img){
+  const popup=document.getElementById("popup");
+  const popupImg=document.getElementById("popupImg");
+  popupImg.src=img.src;
+  popupImg.alt=img.alt || "Expanded image";
+  popup.classList.add("open");
+}
+
+function closePopup(event){
+  if(event && event.target && event.target.id!=="popup" && event.target.id!=="popupClose") return;
+  document.getElementById("popup").classList.remove("open");
+}
+
+function makeRevealCard(card){
+  if(card.querySelector(".reveal-body")) return;
+
+  const titleEl = card.querySelector("h3, h4, h5");
+  const title = titleEl ? titleEl.textContent.trim() : "Open Item";
+
+  const head = document.createElement("button");
+  head.type = "button";
+  head.className = "reveal-head";
+  head.innerHTML = `<span>${title}</span><span class="reveal-hint">Click to open</span>`;
+
+  const body = document.createElement("div");
+  body.className = "reveal-body";
+
+  const nodes = Array.from(card.childNodes);
+  nodes.forEach((node)=>body.appendChild(node));
+
+  card.innerHTML = "";
+  card.appendChild(head);
+  card.appendChild(body);
+
+  head.addEventListener("click",()=>{
+    card.classList.toggle("open");
+    triggerClickAnimation(head);
+    triggerClickAnimation(card);
+  });
+}
+
+
+function initTleCodeCarousel(){
+  const root=document.getElementById("tleCodeCarousel");
+  if(!root) return;
+
+  const samples=[
+    {title:"Q1L1 - XHTML",code:`<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>XHTML Sample</title>
+</head>
+<body>
+  <h1>XHTML Page</h1>
+  <p>This is a valid XHTML structure.</p>
+</body>
+</html>`},
+    {title:"Q1L2 - HTML Lists",code:`<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Lists</title></head>
+<body>
+  <h2>My Favorite Foods</h2>
+  <ul>
+    <li>Shawarma</li>
+    <li>Pizza</li>
+    <li>Pasta</li>
+  </ul>
+  <h2>Daily Routine</h2>
+  <ol>
+    <li>Wake up</li>
+    <li>Study</li>
+    <li>Practice coding</li>
+  </ol>
+</body>
+</html>`},
+    {title:"Q1L3 - HTML Tables",code:`<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Table</title></head>
+<body>
+  <table border="1" cellpadding="8">
+    <tr><th>Name</th><th>Grade</th><th>Section</th></tr>
+    <tr><td>Zed</td><td>9</td><td>Diamond</td></tr>
+    <tr><td>Iris</td><td>9</td><td>Diamond</td></tr>
+  </table>
+</body>
+</html>`},
+    {title:"Q1L4 - HTML Tables 2",code:`<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Advanced Table</title></head>
+<body>
+  <table border="1" cellpadding="8">
+    <tr><th rowspan="2">Name</th><th colspan="2">Scores</th></tr>
+    <tr><th>Math</th><th>Science</th></tr>
+    <tr><td>Zed</td><td>95</td><td>93</td></tr>
+  </table>
+</body>
+</html>`},
+    {title:"Q1L5 - Hyperlinks",code:`<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Hyperlinks</title></head>
+<body>
+  <h2>Useful Links</h2>
+  <a href="https://www.deped.gov.ph" target="_blank">DepEd Website</a><br>
+  <a href="#about">Go to About Section</a>
+  <h3 id="about">About</h3>
+  <p>This section is reached by anchor link.</p>
+</body>
+</html>`},
+    {title:"Q1L6 - HTML Forms",code:`<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Form</title></head>
+<body>
+  <h2>Registration Form</h2>
+  <form>
+    <label>Name: <input type="text" name="name"></label><br><br>
+    <label>Email: <input type="email" name="email"></label><br><br>
+    <label>Grade: <select><option>9</option><option>10</option></select></label><br><br>
+    <button type="submit">Submit</button>
+  </form>
+</body>
+</html>`},
+
+    {title:"Q2L1 - Introduction to CSS",code:`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Intro CSS</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#eef6ff; }
+    h1 { color:#1e40af; }
+    p { color:#334155; }
+  </style>
+</head>
+<body>
+  <h1>Welcome to CSS</h1>
+  <p>CSS adds style to HTML content.</p>
+</body>
+</html>`},
+    {title:"Q2L2 - Types of CSS",code:`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Types of CSS</title>
+  <style>h2{color:green;}</style>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <h2>Internal CSS Example</h2>
+  <p style="color:blue;">Inline CSS Example</p>
+  <p class="external">External CSS in styles.css</p>
+</body>
+</html>`},
+    {title:"Q2L3 - Display, Span, and Div",code:`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Display Property</title>
+  <style>
+    .box{display:block;background:#dbeafe;padding:10px;margin-bottom:8px;}
+    .tag{display:inline;background:#fde68a;padding:4px;}
+  </style>
+</head>
+<body>
+  <div class="box">This is a div (block).</div>
+  <span class="tag">Span 1</span>
+  <span class="tag">Span 2</span>
+</body>
+</html>`},
+    {title:"Q2L4 - Classes and Selectors",code:`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Classes and Selectors</title>
+  <style>
+    .card{border:1px solid #93c5fd;padding:12px;border-radius:8px;}
+    .highlight{color:#2563eb;font-weight:700;}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <p class="highlight">Highlighted text</p>
+    <p>Normal text inside card.</p>
+  </div>
+</body>
+</html>`},
+    {title:"Q2L5 - CSS Selectors",code:`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CSS Selectors</title>
+  <style>
+    p { color:#475569; }
+    #main { font-size:20px; }
+    .note { background:#fef3c7; }
+    div p { font-style:italic; }
+  </style>
+</head>
+<body>
+  <p id="main">Element + ID selector</p>
+  <div><p class="note">Class + descendant selector</p></div>
+</body>
+</html>`},
+    {title:"Q2L6 - Dimensions and Pseudo-Classes",code:`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dimensions</title>
+  <style>
+    button{width:180px;height:44px;border:none;background:#60a5fa;color:white;}
+    button:hover{background:#2563eb;}
+  </style>
+</head>
+<body>
+  <button>Hover Me</button>
+</body>
+</html>`},
+
+    {title:"Q3L1 - Intro to JavaScript",code:`<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Intro JS</title></head>
+<body>
+  <h2 id="msg"></h2>
+  <script>
+    const name = "Zed";
+    document.getElementById("msg").textContent = "Hello, " + name + "!";
+  <\/script>
+</body>
+</html>`},
+    {title:"Q3L2 - More About JavaScript",code:`<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>JS Basics</title></head>
+<body>
+  <button onclick="showInfo()">Click Me</button>
+  <script>
+    function showInfo(){
+      alert("JavaScript can respond to user actions.");
+    }
+  <\/script>
+</body>
+</html>`},
+    {title:"Q3L3 - JavaScript Syntax",code:`<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Syntax</title></head>
+<body>
+  <pre id="out"></pre>
+  <script>
+    // single-line comment
+    /* multi-line comment */
+    let a = 5;
+    let b = 8;
+    document.getElementById("out").textContent = "Sum: " + (a + b);
+  <\/script>
+</body>
+</html>`},
+    {title:"Q3L4 - Variables and Operators",code:`<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Variables</title></head>
+<body>
+  <p id="result"></p>
+  <script>
+    let x = 12;
+    let y = 4;
+    let quotient = x / y;
+    let isGreater = x > y;
+    document.getElementById("result").textContent = "Quotient: " + quotient + ", x > y: " + isGreater;
+  <\/script>
+</body>
+</html>`},
+    {title:"Q3L5 - JavaScript Operations and Functions",code:`<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Functions</title></head>
+<body>
+  <p id="greet"></p>
+  <script>
+    function greet(user){
+      return "Welcome, " + user + "!";
+    }
+    document.getElementById("greet").textContent = greet("Zed");
+  <\/script>
+</body>
+</html>`},
+    {title:"Q3L6 - Getting Started with JavaScript",code:`<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Getting Started</title></head>
+<body>
+  <button id="btn">Press</button>
+  <p id="status">Not clicked</p>
+  <script>
+    document.getElementById("btn").addEventListener("click", function(){
+      document.getElementById("status").textContent = "Button clicked";
+    });
+  <\/script>
+</body>
+</html>`},
+
+    {title:"Q4L1 - Events and Pop-up Boxes",code:`<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Events and Popups</title></head>
+<body>
+  <button onclick="askUser()">Start</button>
+  <script>
+    function askUser(){
+      const name = prompt("What is your name?");
+      if(confirm("Submit your name?")){
+        alert("Hello, " + name);
+      }
+    }
+  <\/script>
+</body>
+</html>`},
+    {title:"Q4L2 - Conditions, Controls, and Loops",code:`<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Conditions</title></head>
+<body>
+  <pre id="out"></pre>
+  <script>
+    let score = 87;
+    let result = "";
+    if(score >= 90){ result = "Excellent"; }
+    else if(score >= 75){ result = "Passed"; }
+    else { result = "Needs improvement"; }
+    for(let i=1;i<=3;i++){ result += "\nTry #" + i; }
+    document.getElementById("out").textContent = result;
+  <\/script>
+</body>
+</html>`},
+    {title:"Q4L3 - Functions",code:`<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Functions</title></head>
+<body>
+  <p id="sum"></p>
+  <script>
+    function add(a,b){ return a+b; }
+    function multiply(a,b){ return a*b; }
+    document.getElementById("sum").textContent = "Add: " + add(5,7) + ", Multiply: " + multiply(5,7);
+  <\/script>
+</body>
+</html>`},
+    {title:"Q4L4 - Loops",code:`<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Loops</title></head>
+<body>
+  <ul id="list"></ul>
+  <script>
+    const list = document.getElementById("list");
+    let i = 1;
+    while(i <= 5){
+      const li = document.createElement("li");
+      li.textContent = "Item " + i;
+      list.appendChild(li);
+      i++;
+    }
+  <\/script>
+</body>
+</html>`},
+    {title:"Q4L5 - Strings, Arrays, Date, and Math Objects",code:`<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Built-in Objects</title></head>
+<body>
+  <pre id="info"></pre>
+  <script>
+    const text = "hello world";
+    const arr = ["HTML","CSS","JS"];
+    const now = new Date();
+    const rnd = Math.floor(Math.random() * 100);
+    const output = [
+      "Upper: " + text.toUpperCase(),
+      "Array: " + arr.join(", "),
+      "Date: " + now.toDateString(),
+      "Random: " + rnd
+    ].join("\n");
+    document.getElementById("info").textContent = output;
+  <\/script>
+</body>
+</html>`},
+    {title:"Q4L6 - Timing and Math Object",code:`<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Timing</title></head>
+<body>
+  <p id="timer">Waiting...</p>
+  <script>
+    const id = setTimeout(function(){
+      const value = Math.pow(4,2);
+      document.getElementById("timer").textContent = "Done. 4^2 = " + value;
+    }, 1000);
+    // clearTimeout(id); // Uncomment to cancel timer
+  <\/script>
+</body>
+</html>`}
+  ];
+
+  const track=root.querySelector("#tleCodeTrack");
+  const counter=root.querySelector("#tleCodeCounter");
+  const prev=root.querySelector('[data-dir="prev"]');
+  const next=root.querySelector('[data-dir="next"]');
+  if(!track || !counter || !prev || !next) return;
+
+  samples.forEach((item)=>{
+    const card=document.createElement("article");
+    card.className="tle-code-card";
+    const heading=document.createElement("h4");
+    heading.textContent=item.title;
+    const pre=document.createElement("pre");
+    pre.textContent=item.code;
+    card.appendChild(heading);
+    card.appendChild(pre);
+    track.appendChild(card);
+  });
+
+  let index=0;
+  const total=samples.length;
+  const render=()=>{
+    track.style.transform=`translateX(-${index*100}%)`;
+    counter.textContent=`${index+1} / ${total}`;
+  };
+
+  const move=(step)=>{
+    index=(index+step+total)%total;
+    render();
+  };
+
+  prev.addEventListener("click",()=>move(-1));
+  next.addEventListener("click",()=>move(1));
+
+  let timer=window.setInterval(()=>move(1),5500);
+  root.addEventListener("mouseenter",()=>{ window.clearInterval(timer); });
+  root.addEventListener("mouseleave",()=>{ timer=window.setInterval(()=>move(1),5500); });
+  render();
+}
+document.addEventListener("DOMContentLoaded",()=>{
+  const pass=document.getElementById("password");
+  if(pass){
+    pass.addEventListener("keydown",(e)=>{ if(e.key==="Enter") login(); });
+  }
+  document.querySelectorAll(".event").forEach((card)=>makeRevealCard(card));
+  initTleCodeCarousel();
+
+  document.querySelectorAll("section img").forEach((img)=>{
+    if(img.closest(".socials a")) return;
+    img.style.cursor="zoom-in";
+    img.addEventListener("click",()=>zoom(img));
+  });
+
+  document.querySelectorAll(".event, .reveal-head, .login-box button, .socials a, .confirm-buttons button, #popupClose").forEach((el)=>{
+    el.addEventListener("click",()=>triggerClickAnimation(el));
+  });
+
+  const popupClose=document.getElementById("popupClose");
+  if(popupClose){
+    popupClose.addEventListener("click",closePopup);
+  }
+
+  document.addEventListener("keydown",(e)=>{
+    if(e.key==="Escape") closePopup({target:{id:"popup"}});
+  });
+});
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
